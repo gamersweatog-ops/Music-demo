@@ -5,7 +5,7 @@ struct ScreenTimeMusicDemoApp: App {
     var body: some Scene {
         WindowGroup {
             TimeLimitView()
-                .preferredColorScheme(.dark)
+                .preferredColorScheme(.light)
         }
     }
 }
