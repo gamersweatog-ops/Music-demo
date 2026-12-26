@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-15
@@ -35,8 +38,19 @@ jobs:
           cd build
           zip -r MusicDemo.ipa Payload
 
-      - name: Upload IPA
+      - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
           name: MusicDemo-IPA
           path: build/MusicDemo.ipa
+
+      - name: Create Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v1.0.${{ github.run_number }}"
+          gh release create "$TAG" \
+            build/MusicDemo.ipa \
+            --title "MusicDemo $TAG" \
+            --notes "MusicDemo IPA - sideload with AltStore or Sideloadly" \
+            --latest
