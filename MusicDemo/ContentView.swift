@@ -95,14 +95,14 @@ struct PasscodeView: View {
                 .transition(.opacity)
         } else {
             ZStack {
-                Color.black.ignoresSafeArea()
+                Color(UIColor.systemBackground).ignoresSafeArea()
 
                 VStack(spacing: 0) {
                     // Top bar
                     HStack {
                         Text("Enter Passcode")
                             .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(.primary)
                             .frame(maxWidth: .infinity)
 
                         Button {
@@ -110,9 +110,9 @@ struct PasscodeView: View {
                         } label: {
                             Image(systemName: "xmark")
                                 .font(.system(size: 15, weight: .medium))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(Color(UIColor.secondaryLabel))
                                 .frame(width: 30, height: 30)
-                                .background(Color.white.opacity(0.15))
+                                .background(Color(UIColor.systemGray5))
                                 .clipShape(Circle())
                         }
                     }
@@ -124,17 +124,17 @@ struct PasscodeView: View {
                     // "Enter Screen Time Passcode"
                     Text("Enter Screen Time Passcode")
                         .font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                         .padding(.bottom, 28)
 
                     // 4 dots
                     HStack(spacing: 20) {
                         ForEach(0..<4, id: \.self) { index in
                             Circle()
-                                .stroke(Color.white, lineWidth: 1.5)
+                                .stroke(Color(UIColor.darkGray), lineWidth: 1.5)
                                 .background(
                                     Circle()
-                                        .fill(index < enteredCode.count ? Color.white : Color.clear)
+                                        .fill(index < enteredCode.count ? Color(UIColor.darkGray) : Color.clear)
                                 )
                                 .frame(width: 16, height: 16)
                         }
@@ -164,7 +164,7 @@ struct PasscodeView: View {
                             } label: {
                                 Image(systemName: "delete.backward")
                                     .font(.system(size: 22))
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(.primary)
                                     .frame(width: 80, height: 80)
                             }
                         }
@@ -200,14 +200,14 @@ struct PasscodeView: View {
             VStack(spacing: 2) {
                 Text(num)
                     .font(.system(size: 32, weight: .light))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.primary)
                 Text(subtitleForNum(num))
                     .font(.system(size: 9, weight: .medium))
                     .tracking(2)
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(Color(UIColor.secondaryLabel))
             }
             .frame(width: 80, height: 80)
-            .background(Color.white.opacity(0.08))
+            .background(Color(UIColor.systemGray5))
             .clipShape(Circle())
         }
     }
