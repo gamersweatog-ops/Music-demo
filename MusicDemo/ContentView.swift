@@ -4,222 +4,416 @@ import SwiftUI
 struct ScreenTimeMusicDemoApp: App {
     var body: some Scene {
         WindowGroup {
-            DemoGateView()
+            TimeLimitView()
                 .preferredColorScheme(.dark)
         }
     }
 }
 
-// MARK: - Gate View
-struct DemoGateView: View {
-    @AppStorage("demoProfileName") private var profileName = ""
-    @State private var enteredNumber = ""
-    @State private var showError = false
-    @State private var unlocked = false
-
-    private let green = Color(red: 0.12, green: 0.78, blue: 0.38)
+// MARK: - Screen 1: Time Limit
+struct TimeLimitView: View {
+    @State private var showPasscode = false
 
     var body: some View {
-        Group {
-            if unlocked {
-                MusicHomeView(profileName: profileName)
-            } else {
-                gateContent
-            }
-        }
-    }
+        if showPasscode {
+            PasscodeView()
+        } else {
+            ZStack {
+                // Light blue gradient background like iOS Screen Time
+                LinearGradient(
+                    colors: [
+                        Color(red: 0.35, green: 0.75, blue: 0.95),
+                        Color(red: 0.55, green: 0.85, blue: 1.0),
+                        Color(red: 0.70, green: 0.90, blue: 1.0)
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .ignoresSafeArea()
 
-    private var gateContent: some View {
-        ZStack {
-            Color.black.ignoresSafeArea()
-            VStack(spacing: 22) {
-                Spacer()
-                Image(systemName: "music.note")
-                    .font(.system(size: 42, weight: .bold))
-                    .foregroundStyle(green)
-                Text("Music Demo")
-                    .font(.largeTitle.bold())
-                Text("CLASSROOM SIMULATION")
-                    .font(.caption.weight(.heavy))
-                    .tracking(2)
-                    .foregroundStyle(green)
-                Text("Enter any 4–6 digit demo number to continue. This is not Apple's Screen Time and does not check or collect a real passcode.")
-                    .font(.subheadline)
-                    .foregroundStyle(.white.opacity(0.72))
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 24)
+                // White card
+                VStack(spacing: 0) {
+                    Spacer()
 
-                Text(enteredNumber.isEmpty ? "— — — —" : enteredNumber.map { _ in "●" }.joined(separator: " "))
-                    .font(.title2.monospaced())
-                    .tracking(5)
-                    .padding(.vertical, 12)
+                    VStack(spacing: 20) {
+                        // Hourglass icon
+                        Image(systemName: "hourglass")
+                            .font(.system(size: 56, weight: .thin))
+                            .foregroundStyle(Color(red: 0.20, green: 0.60, blue: 0.90))
+                            .padding(.top, 50)
 
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: 3), spacing: 14) {
-                    ForEach(1...9, id: \.self) { number in
-                        numberButton("\(number)")
+                        Text("Time Limit")
+                            .font(.system(size: 28, weight: .bold))
+                            .foregroundStyle(.black)
+
+                        Text("You've reached your limit\non Spotify.")
+                            .font(.system(size: 17))
+                            .foregroundStyle(.black.opacity(0.7))
+                            .multilineTextAlignment(.center)
+                            .padding(.bottom, 20)
+
+                        // OK button
+                        Button {
+                            // Does nothing - mimics real behavior
+                        } label: {
+                            Text("OK")
+                                .font(.system(size: 17, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 50)
+                                .background(
+                                    Color(red: 0.20, green: 0.60, blue: 0.90)
+                                )
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                        }
+                        .padding(.horizontal, 20)
+
+                        // Ask For More Time button
+                        Button {
+                            showPasscode = true
+                        } label: {
+                            Text("Ask For More Time")
+                                .font(.system(size: 17, weight: .medium))
+                                .foregroundStyle(.black.opacity(0.8))
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 50)
+                                .background(Color.white)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(Color.black.opacity(0.15), lineWidth: 1)
+                                )
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 40)
                     }
-                    numberButton("⌫") { if !enteredNumber.isEmpty { enteredNumber.removeLast() } }
-                    numberButton("0")
-                    numberButton("✓") { continueToDemo() }
+                    .background(Color.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 24))
+                    .padding(.horizontal, 24)
+                    .shadow(color: .black.opacity(0.1), radius: 20, y: 10)
+
+                    Spacer()
                 }
-                .padding(.horizontal, 34)
-
-                if showError {
-                    Text("Enter 4–6 digits to open the demo.")
-                        .font(.footnote)
-                        .foregroundStyle(.orange)
-                }
-                Spacer()
-                Text("No real Screen Time data is accessed.")
-                    .font(.caption2)
-                    .foregroundStyle(.white.opacity(0.45))
-                    .padding(.bottom, 10)
             }
-            .padding()
         }
-    }
-
-    private func numberButton(_ title: String, action: (() -> Void)? = nil) -> some View {
-        Button {
-            if let action {
-                action()
-            } else if enteredNumber.count < 6 {
-                enteredNumber.append(title)
-            }
-        } label: {
-            Text(title)
-                .font(.title2.weight(.semibold))
-                .frame(maxWidth: .infinity)
-                .frame(height: 58)
-                .background(Color.white.opacity(0.09))
-                .clipShape(Circle())
-                .foregroundStyle(title == "✓" ? green : .white)
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func continueToDemo() {
-        guard (4...6).contains(enteredNumber.count) else {
-            showError = true
-            return
-        }
-        profileName = enteredNumber
-        unlocked = true
     }
 }
 
-// MARK: - Color Helpers
-private let spotifyGreen = Color(red: 0.114, green: 0.725, blue: 0.329)
-private let spotifyBlack = Color(red: 0.071, green: 0.071, blue: 0.071)
-private let spotifyDarkGray = Color(red: 0.11, green: 0.11, blue: 0.11)
-private let spotifyCardGray = Color(red: 0.165, green: 0.165, blue: 0.165)
-private let spotifyLightGray = Color(red: 0.698, green: 0.698, blue: 0.698)
-private let spotifyPlayerBg = Color(red: 0.15, green: 0.15, blue: 0.15)
+// MARK: - Screen 2: Passcode Entry
+struct PasscodeView: View {
+    @State private var enteredCode = ""
+    @State private var unlocked = false
+    @State private var shake = false
+    @Environment(\.dismiss) private var dismiss
 
-// MARK: - Album Art Colors
-private let albumColors: [Color] = [
-    Color(red: 0.55, green: 0.22, blue: 0.62),
-    Color(red: 0.85, green: 0.45, blue: 0.15),
-    Color(red: 0.18, green: 0.42, blue: 0.72),
-    Color(red: 0.75, green: 0.18, blue: 0.35),
-    Color(red: 0.22, green: 0.58, blue: 0.52),
-    Color(red: 0.90, green: 0.30, blue: 0.25),
-    Color(red: 0.35, green: 0.25, blue: 0.65),
-    Color(red: 0.20, green: 0.55, blue: 0.35),
-]
+    var body: some View {
+        if unlocked {
+            SpotifyHomeView()
+                .transition(.opacity)
+        } else {
+            ZStack {
+                Color.black.ignoresSafeArea()
+
+                VStack(spacing: 0) {
+                    // Top bar
+                    HStack {
+                        Text("Enter Passcode")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity)
+
+                        Button {
+                            // X button — go back or just do nothing
+                        } label: {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 15, weight: .medium))
+                                .foregroundStyle(.white)
+                                .frame(width: 30, height: 30)
+                                .background(Color.white.opacity(0.15))
+                                .clipShape(Circle())
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 16)
+
+                    Spacer()
+
+                    // "Enter Screen Time Passcode"
+                    Text("Enter Screen Time Passcode")
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .padding(.bottom, 28)
+
+                    // 4 dots
+                    HStack(spacing: 20) {
+                        ForEach(0..<4, id: \.self) { index in
+                            Circle()
+                                .stroke(Color.white, lineWidth: 1.5)
+                                .background(
+                                    Circle()
+                                        .fill(index < enteredCode.count ? Color.white : Color.clear)
+                                )
+                                .frame(width: 16, height: 16)
+                        }
+                    }
+                    .modifier(ShakeEffect(shakes: shake ? 4 : 0))
+                    .padding(.bottom, 40)
+
+                    Spacer()
+
+                    // Number pad
+                    VStack(spacing: 16) {
+                        numRow(["1", "2", "3"])
+                        numRow(["4", "5", "6"])
+                        numRow(["7", "8", "9"])
+                        HStack(spacing: 24) {
+                            // Empty spacer on left
+                            Color.clear
+                                .frame(width: 80, height: 80)
+
+                            numKey("0")
+
+                            // Backspace
+                            Button {
+                                if !enteredCode.isEmpty {
+                                    enteredCode.removeLast()
+                                }
+                            } label: {
+                                Image(systemName: "delete.backward")
+                                    .font(.system(size: 22))
+                                    .foregroundStyle(.white)
+                                    .frame(width: 80, height: 80)
+                            }
+                        }
+                    }
+                    .padding(.bottom, 30)
+                }
+            }
+        }
+    }
+
+    private func numRow(_ nums: [String]) -> some View {
+        HStack(spacing: 24) {
+            ForEach(nums, id: \.self) { num in
+                numKey(num)
+            }
+        }
+    }
+
+    private func numKey(_ num: String) -> some View {
+        Button {
+            guard enteredCode.count < 4 else { return }
+            enteredCode.append(num)
+
+            if enteredCode.count == 4 {
+                // Any code works — unlock after brief delay
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        unlocked = true
+                    }
+                }
+            }
+        } label: {
+            VStack(spacing: 2) {
+                Text(num)
+                    .font(.system(size: 32, weight: .light))
+                    .foregroundStyle(.white)
+                Text(subtitleForNum(num))
+                    .font(.system(size: 9, weight: .medium))
+                    .tracking(2)
+                    .foregroundStyle(.white.opacity(0.6))
+            }
+            .frame(width: 80, height: 80)
+            .background(Color.white.opacity(0.08))
+            .clipShape(Circle())
+        }
+    }
+
+    private func subtitleForNum(_ num: String) -> String {
+        switch num {
+        case "1": return ""
+        case "2": return "A B C"
+        case "3": return "D E F"
+        case "4": return "G H I"
+        case "5": return "J K L"
+        case "6": return "M N O"
+        case "7": return "P Q R S"
+        case "8": return "T U V"
+        case "9": return "W X Y Z"
+        case "0": return ""
+        default: return ""
+        }
+    }
+}
+
+// Shake animation modifier
+struct ShakeEffect: GeometryEffect {
+    var shakes: CGFloat
+    var animatableData: CGFloat {
+        get { shakes }
+        set { shakes = newValue }
+    }
+
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        ProjectionTransform(CGAffineTransform(translationX: 10 * sin(shakes * .pi * 2), y: 0))
+    }
+}
+
+// MARK: - Color Palette (Spotify)
+private let spGreen = Color(red: 0.114, green: 0.725, blue: 0.329)
+private let spBlack = Color(red: 0.071, green: 0.071, blue: 0.071)
+private let spDarkBg = Color(red: 0.075, green: 0.075, blue: 0.075)
+private let spCard = Color(red: 0.165, green: 0.165, blue: 0.165)
+private let spGray = Color(red: 0.698, green: 0.698, blue: 0.698)
+private let spDarkGray = Color(red: 0.40, green: 0.40, blue: 0.40)
+private let spPlayerBar = Color(red: 0.14, green: 0.37, blue: 0.22)
 
 // MARK: - Track Data
 struct TrackInfo: Identifiable {
     let id = UUID()
     let title: String
     let artist: String
+    let colors: [Color]
     let icon: String
-    let color: Color
     let duration: String
 }
 
 private let allTracks: [TrackInfo] = [
-    TrackInfo(title: "Midnight Drive", artist: "The Night Owls", icon: "moon.stars.fill", color: Color(red: 0.18, green: 0.12, blue: 0.45), duration: "3:42"),
-    TrackInfo(title: "Golden Hour", artist: "Sunday Arcade", icon: "sun.max.fill", color: Color(red: 0.85, green: 0.55, blue: 0.15), duration: "4:08"),
-    TrackInfo(title: "Slow Motion", artist: "Coastline", icon: "water.waves", color: Color(red: 0.12, green: 0.38, blue: 0.58), duration: "3:21"),
-    TrackInfo(title: "Afterglow", artist: "Paper Planes", icon: "sparkles", color: Color(red: 0.65, green: 0.22, blue: 0.45), duration: "3:55"),
-    TrackInfo(title: "Neon Lights", artist: "Electric Dreams", icon: "bolt.fill", color: Color(red: 0.72, green: 0.15, blue: 0.55), duration: "4:17"),
-    TrackInfo(title: "Ocean Breeze", artist: "Waveshaper", icon: "wind", color: Color(red: 0.15, green: 0.52, blue: 0.68), duration: "3:33"),
-    TrackInfo(title: "Daydream", artist: "Soft Focus", icon: "cloud.sun.fill", color: Color(red: 0.45, green: 0.62, blue: 0.78), duration: "4:25"),
-    TrackInfo(title: "City Pulse", artist: "Metro Sound", icon: "building.2.fill", color: Color(red: 0.35, green: 0.25, blue: 0.55), duration: "3:48"),
+    TrackInfo(title: "Blinding Lights", artist: "The Weeknd", colors: [.red, .orange], icon: "headphones", duration: "3:20"),
+    TrackInfo(title: "Levitating", artist: "Dua Lipa", colors: [.purple, .pink], icon: "music.mic", duration: "3:23"),
+    TrackInfo(title: "Heat Waves", artist: "Glass Animals", colors: [.orange, .yellow], icon: "flame.fill", duration: "3:58"),
+    TrackInfo(title: "Stay", artist: "The Kid LAROI, Justin Bieber", colors: [.blue, .cyan], icon: "waveform", duration: "2:21"),
+    TrackInfo(title: "good 4 u", artist: "Olivia Rodrigo", colors: [.red, .purple], icon: "heart.fill", duration: "2:58"),
+    TrackInfo(title: "Peaches", artist: "Justin Bieber ft. Daniel Caesar", colors: [.pink, .orange], icon: "leaf.fill", duration: "3:18"),
+    TrackInfo(title: "Montero", artist: "Lil Nas X", colors: [.red, .black], icon: "flame.fill", duration: "2:17"),
+    TrackInfo(title: "Kiss Me More", artist: "Doja Cat ft. SZA", colors: [.purple, .blue], icon: "sparkles", duration: "3:28"),
 ]
 
-private let recentMixes: [(String, String, Color, String)] = [
-    ("Daily Mix 1", "The Night Owls, Coastline, Paper Planes", Color(red: 0.55, green: 0.22, blue: 0.62), "waveform"),
-    ("Daily Mix 2", "Electric Dreams, Metro Sound", Color(red: 0.18, green: 0.42, blue: 0.72), "waveform"),
-    ("Chill Hits", "Relax and unwind", Color(red: 0.22, green: 0.58, blue: 0.52), "leaf.fill"),
-    ("Discover Weekly", "Your weekly mixtape of fresh music", spotifyGreen, "sparkle.magnifyingglass"),
-    ("Release Radar", "Catch all the latest music", Color(red: 0.35, green: 0.65, blue: 0.35), "antenna.radiowaves.left.and.right"),
-    ("Liked Songs", "248 songs", Color(red: 0.30, green: 0.25, blue: 0.75), "heart.fill"),
+// Quick access items for home grid
+private struct QuickItem: Identifiable {
+    let id = UUID()
+    let title: String
+    let colors: [Color]
+    let icon: String
+}
+
+private let quickItems: [QuickItem] = [
+    QuickItem(title: "Liked Songs", colors: [Color(red: 0.30, green: 0.25, blue: 0.75), Color(red: 0.45, green: 0.35, blue: 0.85)], icon: "heart.fill"),
+    QuickItem(title: "Daily Mix 1", colors: [Color(red: 0.55, green: 0.22, blue: 0.62), Color(red: 0.65, green: 0.32, blue: 0.72)], icon: "waveform"),
+    QuickItem(title: "Discover Weekly", colors: [Color(red: 0.12, green: 0.52, blue: 0.35), Color(red: 0.22, green: 0.62, blue: 0.45)], icon: "sparkle.magnifyingglass"),
+    QuickItem(title: "Chill Hits", colors: [Color(red: 0.18, green: 0.42, blue: 0.72), Color(red: 0.28, green: 0.52, blue: 0.82)], icon: "leaf.fill"),
+    QuickItem(title: "Release Radar", colors: [Color(red: 0.35, green: 0.65, blue: 0.35), Color(red: 0.45, green: 0.75, blue: 0.45)], icon: "antenna.radiowaves.left.and.right"),
+    QuickItem(title: "Top Hits 2024", colors: [Color(red: 0.85, green: 0.35, blue: 0.15), Color(red: 0.95, green: 0.45, blue: 0.25)], icon: "chart.line.uptrend.xyaxis"),
+]
+
+// Album section items
+private struct AlbumItem: Identifiable {
+    let id = UUID()
+    let title: String
+    let subtitle: String
+    let type: String
+    let colors: [Color]
+    let icon: String
+}
+
+private let albumItems: [AlbumItem] = [
+    AlbumItem(title: "100 Greatest Christmas Songs", subtitle: "Various Artists", type: "Compilation", colors: [.red, Color(red: 0.60, green: 0.15, blue: 0.15)], icon: "snowflake"),
+    AlbumItem(title: "Merry Christmas", subtitle: "Mariah Carey", type: "Album", colors: [.red, .white], icon: "gift.fill"),
+    AlbumItem(title: "The Life of the Party", subtitle: "Taylor Swift", type: "Album", colors: [Color(red: 0.15, green: 0.55, blue: 0.65), Color(red: 0.25, green: 0.65, blue: 0.75)], icon: "music.note"),
+    AlbumItem(title: "Midnights", subtitle: "Taylor Swift", type: "Album", colors: [Color(red: 0.15, green: 0.15, blue: 0.35), Color(red: 0.25, green: 0.25, blue: 0.45)], icon: "moon.stars.fill"),
+]
+
+private let recommendedItems: [AlbumItem] = [
+    AlbumItem(title: "Fama De Louco", subtitle: "Zé Neto & Cristiano", type: "Single", colors: [Color(red: 0.85, green: 0.65, blue: 0.15), Color(red: 0.75, green: 0.55, blue: 0.10)], icon: "music.mic"),
+    AlbumItem(title: "O Melhor De Mim", subtitle: "Simone Mendes", type: "EP", colors: [Color(red: 0.80, green: 0.25, blue: 0.35), Color(red: 0.70, green: 0.15, blue: 0.25)], icon: "heart.fill"),
+    AlbumItem(title: "Sertanejo Hits", subtitle: "Various Artists", type: "Album", colors: [Color(red: 0.35, green: 0.55, blue: 0.25), Color(red: 0.25, green: 0.45, blue: 0.15)], icon: "guitars.fill"),
 ]
 
 // MARK: - Album Art View
 struct AlbumArt: View {
+    let colors: [Color]
     let icon: String
-    let color: Color
     let size: CGFloat
+    var cornerRadius: CGFloat = 4
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: size > 50 ? 6 : 4)
+            RoundedRectangle(cornerRadius: cornerRadius)
                 .fill(
                     LinearGradient(
-                        colors: [color, color.opacity(0.6)],
+                        colors: colors,
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     )
                 )
             Image(systemName: icon)
-                .font(.system(size: size * 0.35, weight: .medium))
-                .foregroundStyle(.white.opacity(0.9))
+                .font(.system(size: size * 0.3, weight: .medium))
+                .foregroundStyle(.white.opacity(0.85))
         }
         .frame(width: size, height: size)
     }
 }
 
-// MARK: - Main Music View
-struct MusicHomeView: View {
-    let profileName: String
+// MARK: - Screen 3: Spotify Home
+struct SpotifyHomeView: View {
     @State private var selectedTab = 0
-    @State private var isPlaying = false
+    @State private var isPlaying = true
     @State private var currentTrack = allTracks[0]
-    @State private var progress: Double = 0.35
+    @State private var progress: Double = 0.4
     @State private var showNowPlaying = false
-    @State private var shuffleOn = false
-    @State private var repeatOn = false
 
     var body: some View {
         ZStack(alignment: .bottom) {
             TabView(selection: $selectedTab) {
-                homeTab
-                    .tabItem { Label("Home", systemImage: "house.fill") }
+                homeContent
+                    .tabItem {
+                        Image(systemName: "house.fill")
+                        Text("Home")
+                    }
                     .tag(0)
-                searchTab
-                    .tabItem { Label("Search", systemImage: "magnifyingglass") }
+
+                searchContent
+                    .tabItem {
+                        Image(systemName: "magnifyingglass")
+                        Text("Search")
+                    }
                     .tag(1)
-                libraryTab
-                    .tabItem { Label("Your Library", systemImage: "books.vertical.fill") }
+
+                libraryContent
+                    .tabItem {
+                        Image(systemName: "books.vertical.fill")
+                        Text("Your Library")
+                    }
                     .tag(2)
+
+                // Premium tab placeholder
+                Color.black
+                    .tabItem {
+                        Image(systemName: "sparkle")
+                        Text("Premium")
+                    }
+                    .tag(3)
+
+                // Create tab placeholder
+                Color.black
+                    .tabItem {
+                        Image(systemName: "plus.square.fill")
+                        Text("Create")
+                    }
+                    .tag(4)
             }
             .tint(.white)
 
-            // Mini player bar
-            miniPlayer
+            // Mini player bar above tabs
+            miniPlayerBar
+                .padding(.bottom, 49)
                 .onTapGesture { showNowPlaying = true }
-                .padding(.bottom, 49) // above tab bar
         }
         .fullScreenCover(isPresented: $showNowPlaying) {
             NowPlayingView(
                 track: currentTrack,
                 isPlaying: $isPlaying,
                 progress: $progress,
-                shuffleOn: $shuffleOn,
-                repeatOn: $repeatOn,
                 onDismiss: { showNowPlaying = false },
                 onNext: { nextTrack() },
                 onPrev: { prevTrack() }
@@ -228,291 +422,242 @@ struct MusicHomeView: View {
     }
 
     // MARK: - Mini Player
-    private var miniPlayer: some View {
+    private var miniPlayerBar: some View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
-                AlbumArt(icon: currentTrack.icon, color: currentTrack.color, size: 40)
+                AlbumArt(colors: currentTrack.colors, icon: currentTrack.icon, size: 40, cornerRadius: 4)
 
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 1) {
                     Text(currentTrack.title)
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
                     Text(currentTrack.artist)
                         .font(.system(size: 12))
-                        .foregroundStyle(spotifyLightGray)
+                        .foregroundStyle(.white.opacity(0.7))
                         .lineLimit(1)
                 }
 
                 Spacer()
 
-                Button {
-                    // device icon
-                } label: {
+                // Speaker icon
+                Button {} label: {
                     Image(systemName: "hifispeaker.fill")
-                        .font(.system(size: 15))
-                        .foregroundStyle(spotifyLightGray)
+                        .font(.system(size: 16))
+                        .foregroundStyle(.white.opacity(0.7))
                 }
+                .padding(.trailing, 4)
 
+                // Play/pause
                 Button { isPlaying.toggle() } label: {
                     Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                        .font(.system(size: 18))
+                        .font(.system(size: 20))
                         .foregroundStyle(.white)
                 }
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
 
-            // Progress bar
+            // Green progress bar
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Rectangle()
-                        .fill(Color.white.opacity(0.3))
+                        .fill(Color.white.opacity(0.2))
                         .frame(height: 2)
                     Rectangle()
-                        .fill(.white)
+                        .fill(spGreen)
                         .frame(width: geo.size.width * progress, height: 2)
                 }
             }
             .frame(height: 2)
         }
-        .background(spotifyPlayerBg)
+        .background(spPlayerBar)
     }
 
-    // MARK: - Home Tab
-    private var homeTab: some View {
+    // MARK: - Home Content
+    private var homeContent: some View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
-                    // Top bar with greeting and icons
-                    topBar
-                        .padding(.horizontal, 16)
-                        .padding(.top, 8)
-                        .padding(.bottom, 16)
+                    // Profile + filter chips
+                    HStack(spacing: 10) {
+                        // Profile circle
+                        ZStack {
+                            Circle()
+                                .fill(Color(red: 0.25, green: 0.55, blue: 0.85))
+                                .frame(width: 34, height: 34)
+                            Text("C")
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundStyle(.white)
+                        }
 
-                    // Filter chips
-                    filterChips
-                        .padding(.bottom, 16)
-
-                    // Quick-access grid (2 columns)
-                    quickAccessGrid
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 24)
-
-                    // "Made For You" section
-                    sectionHeader("Made For You")
-                    horizontalScrollCards(items: [
-                        ("Daily Mix 1", "The Night Owls, Coastline and more", Color(red: 0.55, green: 0.22, blue: 0.62), "waveform"),
-                        ("Daily Mix 2", "Electric Dreams, Metro Sound and more", Color(red: 0.18, green: 0.42, blue: 0.72), "waveform"),
-                        ("Discover Weekly", "Your weekly mixtape", spotifyGreen, "sparkle.magnifyingglass"),
-                        ("Release Radar", "Catch the latest", Color(red: 0.35, green: 0.65, blue: 0.35), "antenna.radiowaves.left.and.right"),
-                    ])
-                    .padding(.bottom, 24)
-
-                    // "Recently played" section
-                    sectionHeader("Recently played")
-                    horizontalScrollCards(items: [
-                        ("Chill Vibes", "Relax and unwind", Color(red: 0.22, green: 0.58, blue: 0.52), "leaf.fill"),
-                        ("Liked Songs", "248 songs", Color(red: 0.30, green: 0.25, blue: 0.75), "heart.fill"),
-                        ("Road Trip", "Hits for the drive", Color(red: 0.85, green: 0.45, blue: 0.15), "car.fill"),
-                        ("Focus Flow", "Music to concentrate", Color(red: 0.18, green: 0.42, blue: 0.72), "brain.head.profile.fill"),
-                    ])
-                    .padding(.bottom, 24)
-
-                    // "Popular tracks" list
-                    sectionHeader("Popular right now")
-                    ForEach(Array(allTracks.prefix(5).enumerated()), id: \.element.id) { index, track in
-                        trackRow(track: track, index: index + 1)
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                filterChip("Music", selected: false)
+                                filterChip("Podcasts", selected: false)
+                                filterChip("Audiobooks", selected: false)
+                                filterChip("Wrapped", selected: true, highlight: true)
+                            }
+                        }
                     }
                     .padding(.horizontal, 16)
+                    .padding(.top, 10)
+                    .padding(.bottom, 14)
+
+                    // Quick access grid (2 columns, compact rows)
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                        ForEach(quickItems) { item in
+                            Button {
+                                currentTrack = allTracks.randomElement()!
+                                isPlaying = true
+                            } label: {
+                                HStack(spacing: 0) {
+                                    AlbumArt(colors: item.colors, icon: item.icon, size: 48, cornerRadius: 4)
+                                    Text(item.title)
+                                        .font(.system(size: 11, weight: .bold))
+                                        .foregroundStyle(.white)
+                                        .lineLimit(2)
+                                        .padding(.horizontal, 8)
+                                    Spacer(minLength: 0)
+
+                                    // Three-dot menu on first item
+                                    if item.title == quickItems.first?.title {
+                                        Image(systemName: "ellipsis")
+                                            .font(.system(size: 14))
+                                            .foregroundStyle(spGray)
+                                            .padding(.trailing, 8)
+                                    }
+                                }
+                                .frame(height: 48)
+                                .background(spCard)
+                                .clipShape(RoundedRectangle(cornerRadius: 4))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 24)
+
+                    // "Albums featuring songs you like" section
+                    Text("Albums featuring songs you like")
+                        .font(.system(size: 22, weight: .bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 14)
+
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 14) {
+                            ForEach(albumItems) { item in
+                                VStack(alignment: .leading, spacing: 8) {
+                                    AlbumArt(colors: item.colors, icon: item.icon, size: 160, cornerRadius: 6)
+                                    Text(item.type)
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(spGray)
+                                    Text(item.title)
+                                        .font(.system(size: 14, weight: .bold))
+                                        .foregroundStyle(.white)
+                                        .lineLimit(2)
+                                    Text(item.subtitle)
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(spGray)
+                                        .lineLimit(1)
+                                }
+                                .frame(width: 160)
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                    }
+                    .padding(.bottom, 28)
+
+                    // "Recommended for today" section
+                    Text("Recommended for today")
+                        .font(.system(size: 22, weight: .bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 14)
+
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 14) {
+                            ForEach(recommendedItems) { item in
+                                VStack(alignment: .leading, spacing: 8) {
+                                    AlbumArt(colors: item.colors, icon: item.icon, size: 160, cornerRadius: 6)
+                                    Text(item.type)
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(spGray)
+                                    Text(item.title)
+                                        .font(.system(size: 14, weight: .bold))
+                                        .foregroundStyle(.white)
+                                        .lineLimit(2)
+                                    Text(item.subtitle)
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(spGray)
+                                        .lineLimit(1)
+                                }
+                                .frame(width: 160)
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                    }
+                    .padding(.bottom, 28)
+
+                    // "Made For You"
+                    Text("Made For You")
+                        .font(.system(size: 22, weight: .bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 14)
+
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 14) {
+                            madeForYouCard("Daily Mix 1", "The Night Owls, Coastline and more", [Color(red: 0.55, green: 0.22, blue: 0.62), Color(red: 0.65, green: 0.32, blue: 0.72)], "waveform")
+                            madeForYouCard("Daily Mix 2", "Electric Dreams, Metro Sound", [Color(red: 0.18, green: 0.42, blue: 0.72), Color(red: 0.28, green: 0.52, blue: 0.82)], "waveform")
+                            madeForYouCard("Discover Weekly", "Your weekly mixtape of fresh music", [spGreen, Color(red: 0.22, green: 0.82, blue: 0.42)], "sparkle.magnifyingglass")
+                        }
+                        .padding(.horizontal, 16)
+                    }
 
                     Spacer(minLength: 120)
                 }
             }
-            .background(
-                LinearGradient(
-                    colors: [currentTrack.color.opacity(0.35), spotifyBlack, spotifyBlack],
-                    startPoint: .top,
-                    endPoint: .center
-                )
-                .ignoresSafeArea()
-            )
+            .background(spDarkBg.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
         }
     }
 
-    private var topBar: some View {
-        HStack {
-            Text(greetingText)
-                .font(.system(size: 24, weight: .bold))
-
-            Spacer()
-
-            Button {} label: {
-                Image(systemName: "bell")
-                    .font(.system(size: 20))
-                    .foregroundStyle(.white)
-            }
-            .padding(.trailing, 4)
-
-            Button {} label: {
-                Image(systemName: "clock.arrow.circlepath")
-                    .font(.system(size: 20))
-                    .foregroundStyle(.white)
-            }
-            .padding(.trailing, 4)
-
-            Button {} label: {
-                Image(systemName: "gearshape")
-                    .font(.system(size: 20))
-                    .foregroundStyle(.white)
-            }
-        }
-    }
-
-    private var greetingText: String {
-        let hour = Calendar.current.component(.hour, from: Date())
-        if hour < 12 { return "Good morning" }
-        else if hour < 17 { return "Good afternoon" }
-        else { return "Good evening" }
-    }
-
-    private var filterChips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                chipButton("All", selected: true)
-                chipButton("Music", selected: false)
-                chipButton("Podcasts", selected: false)
-                chipButton("Audiobooks", selected: false)
-                chipButton("Wrapped", selected: false)
-            }
-            .padding(.horizontal, 16)
-        }
-    }
-
-    private func chipButton(_ title: String, selected: Bool) -> some View {
+    private func filterChip(_ title: String, selected: Bool, highlight: Bool = false) -> some View {
         Text(title)
             .font(.system(size: 14, weight: .medium))
             .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .background(selected ? spotifyGreen : spotifyCardGray)
-            .foregroundStyle(selected ? .black : .white)
+            .padding(.vertical, 9)
+            .background(highlight ? Color(red: 0.55, green: 0.75, blue: 0.15) : (selected ? .white : spCard))
+            .foregroundStyle(highlight ? .black : (selected ? .black : .white))
             .clipShape(Capsule())
     }
 
-    private var quickAccessGrid: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-            ForEach(recentMixes.prefix(6), id: \.0) { item in
-                Button {
-                    currentTrack = allTracks.randomElement()!
-                    isPlaying = true
-                } label: {
-                    HStack(spacing: 0) {
-                        ZStack {
-                            Rectangle()
-                                .fill(
-                                    LinearGradient(
-                                        colors: [item.2, item.2.opacity(0.6)],
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
-                                    )
-                                )
-                            Image(systemName: item.3)
-                                .font(.system(size: 16, weight: .medium))
-                                .foregroundStyle(.white.opacity(0.9))
-                        }
-                        .frame(width: 56, height: 56)
-
-                        Text(item.0)
-                            .font(.system(size: 12, weight: .bold))
-                            .foregroundStyle(.white)
-                            .lineLimit(2)
-                            .padding(.horizontal, 8)
-
-                        Spacer(minLength: 0)
-                    }
-                    .frame(height: 56)
-                    .background(spotifyCardGray)
-                    .clipShape(RoundedRectangle(cornerRadius: 4))
-                }
-                .buttonStyle(.plain)
-            }
-        }
-    }
-
-    private func sectionHeader(_ title: String) -> some View {
-        Text(title)
-            .font(.system(size: 22, weight: .bold))
-            .padding(.horizontal, 16)
-            .padding(.bottom, 12)
-    }
-
-    private func horizontalScrollCards(items: [(String, String, Color, String)]) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 12) {
-                ForEach(items, id: \.0) { item in
-                    Button {
-                        currentTrack = allTracks.randomElement()!
-                        isPlaying = true
-                    } label: {
-                        VStack(alignment: .leading, spacing: 8) {
-                            AlbumArt(icon: item.3, color: item.2, size: 150)
-                            Text(item.0)
-                                .font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(.white)
-                                .lineLimit(1)
-                            Text(item.1)
-                                .font(.system(size: 11))
-                                .foregroundStyle(spotifyLightGray)
-                                .lineLimit(2)
-                                .frame(height: 28, alignment: .top)
-                        }
-                        .frame(width: 150)
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(.horizontal, 16)
-        }
-    }
-
-    private func trackRow(track: TrackInfo, index: Int) -> some View {
+    private func madeForYouCard(_ title: String, _ subtitle: String, _ colors: [Color], _ icon: String) -> some View {
         Button {
-            currentTrack = track
+            currentTrack = allTracks.randomElement()!
             isPlaying = true
         } label: {
-            HStack(spacing: 12) {
-                Text("\(index)")
-                    .font(.system(size: 15))
-                    .foregroundStyle(spotifyLightGray)
-                    .frame(width: 20, alignment: .center)
-
-                AlbumArt(icon: track.icon, color: track.color, size: 48)
-
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(track.title)
-                        .font(.system(size: 15, weight: .medium))
-                        .foregroundStyle(currentTrack.title == track.title ? spotifyGreen : .white)
-                        .lineLimit(1)
-                    Text(track.artist)
-                        .font(.system(size: 13))
-                        .foregroundStyle(spotifyLightGray)
-                        .lineLimit(1)
-                }
-
-                Spacer()
-
-                Image(systemName: "ellipsis")
-                    .font(.system(size: 16))
-                    .foregroundStyle(spotifyLightGray)
+            VStack(alignment: .leading, spacing: 8) {
+                AlbumArt(colors: colors, icon: icon, size: 150, cornerRadius: 6)
+                Text(title)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                Text(subtitle)
+                    .font(.system(size: 11))
+                    .foregroundStyle(spGray)
+                    .lineLimit(2)
+                    .frame(height: 28, alignment: .top)
             }
-            .padding(.vertical, 6)
+            .frame(width: 150)
         }
         .buttonStyle(.plain)
     }
 
-    // MARK: - Search Tab
-    private var searchTab: some View {
+    // MARK: - Search Content
+    private var searchContent: some View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
@@ -520,53 +665,52 @@ struct MusicHomeView: View {
                         .font(.system(size: 28, weight: .bold))
                         .padding(.horizontal, 16)
                         .padding(.top, 12)
-                        .padding(.bottom, 16)
+                        .padding(.bottom, 14)
 
                     // Search bar
                     HStack(spacing: 10) {
                         Image(systemName: "magnifyingglass")
                             .font(.system(size: 18, weight: .medium))
-                            .foregroundStyle(spotifyBlack)
+                            .foregroundStyle(spBlack)
                         Text("What do you want to listen to?")
                             .font(.system(size: 15, weight: .medium))
                             .foregroundStyle(Color(red: 0.45, green: 0.45, blue: 0.45))
                         Spacer()
                     }
                     .padding(.horizontal, 12)
-                    .padding(.vertical, 12)
+                    .padding(.vertical, 13)
                     .background(.white)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                     .padding(.horizontal, 16)
-                    .padding(.bottom, 24)
+                    .padding(.bottom, 22)
 
                     Text("Browse all")
                         .font(.system(size: 18, weight: .bold))
+                        .foregroundStyle(.white)
                         .padding(.horizontal, 16)
                         .padding(.bottom, 12)
 
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                        browseTile("Pop", Color(red: 0.80, green: 0.25, blue: 0.55), "music.mic.circle.fill")
-                        browseTile("Hip-Hop", Color(red: 0.85, green: 0.50, blue: 0.15), "headphones.circle.fill")
-                        browseTile("Rock", Color(red: 0.75, green: 0.18, blue: 0.18), "guitars.fill")
-                        browseTile("R&B", Color(red: 0.35, green: 0.20, blue: 0.60), "music.note.list")
-                        browseTile("Podcasts", Color(red: 0.12, green: 0.52, blue: 0.35), "mic.fill")
-                        browseTile("Indie", Color(red: 0.45, green: 0.55, blue: 0.65), "music.quarternote.3")
-                        browseTile("Chill", Color(red: 0.18, green: 0.55, blue: 0.68), "leaf.fill")
-                        browseTile("Focus", Color(red: 0.22, green: 0.35, blue: 0.62), "brain.head.profile.fill")
-                        browseTile("Workout", Color(red: 0.85, green: 0.35, blue: 0.15), "figure.run")
-                        browseTile("Party", Color(red: 0.68, green: 0.18, blue: 0.52), "party.popper.fill")
+                        genreTile("Pop", Color(red: 0.80, green: 0.25, blue: 0.55), "music.mic.circle.fill")
+                        genreTile("Hip-Hop", Color(red: 0.85, green: 0.50, blue: 0.15), "headphones.circle.fill")
+                        genreTile("Rock", Color(red: 0.75, green: 0.18, blue: 0.18), "guitars.fill")
+                        genreTile("R&B", Color(red: 0.35, green: 0.20, blue: 0.60), "music.note.list")
+                        genreTile("Podcasts", Color(red: 0.12, green: 0.52, blue: 0.35), "mic.fill")
+                        genreTile("Indie", Color(red: 0.45, green: 0.55, blue: 0.65), "music.quarternote.3")
+                        genreTile("Chill", Color(red: 0.18, green: 0.55, blue: 0.68), "leaf.fill")
+                        genreTile("Workout", Color(red: 0.85, green: 0.35, blue: 0.15), "figure.run")
                     }
                     .padding(.horizontal, 16)
 
                     Spacer(minLength: 120)
                 }
             }
-            .background(spotifyBlack.ignoresSafeArea())
+            .background(spDarkBg.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
         }
     }
 
-    private func browseTile(_ title: String, _ color: Color, _ icon: String) -> some View {
+    private func genreTile(_ title: String, _ color: Color, _ icon: String) -> some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 8)
                 .fill(color)
@@ -577,11 +721,9 @@ struct MusicHomeView: View {
                 Spacer()
             }
             .padding(12)
-
-            // Rotated album art in corner
             Image(systemName: icon)
                 .font(.system(size: 42))
-                .foregroundStyle(.white.opacity(0.25))
+                .foregroundStyle(.white.opacity(0.2))
                 .rotationEffect(.degrees(25))
                 .offset(x: 90, y: 50)
         }
@@ -589,25 +731,31 @@ struct MusicHomeView: View {
         .clipShape(RoundedRectangle(cornerRadius: 8))
     }
 
-    // MARK: - Library Tab
-    private var libraryTab: some View {
+    // MARK: - Library Content
+    private var libraryContent: some View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
-                    // Header
+                    // Top bar
                     HStack {
-                        profileCircle
+                        ZStack {
+                            Circle()
+                                .fill(Color(red: 0.25, green: 0.55, blue: 0.85))
+                                .frame(width: 32, height: 32)
+                            Text("C")
+                                .font(.system(size: 14, weight: .bold))
+                                .foregroundStyle(.white)
+                        }
                         Text("Your Library")
                             .font(.system(size: 24, weight: .bold))
+                            .foregroundStyle(.white)
                         Spacer()
-
                         Button {} label: {
                             Image(systemName: "magnifyingglass")
                                 .font(.system(size: 20))
                                 .foregroundStyle(.white)
                         }
-                        .padding(.trailing, 8)
-
+                        .padding(.trailing, 6)
                         Button {} label: {
                             Image(systemName: "plus")
                                 .font(.system(size: 24))
@@ -616,21 +764,21 @@ struct MusicHomeView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
-                    .padding(.bottom, 12)
+                    .padding(.bottom, 10)
 
                     // Filter chips
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
-                            chipButton("Playlists", selected: true)
-                            chipButton("Artists", selected: false)
-                            chipButton("Albums", selected: false)
-                            chipButton("Podcasts & Shows", selected: false)
+                            filterChip("Playlists", selected: true)
+                            filterChip("Artists", selected: false)
+                            filterChip("Albums", selected: false)
+                            filterChip("Podcasts & Shows", selected: false)
                         }
                         .padding(.horizontal, 16)
                     }
-                    .padding(.bottom, 12)
+                    .padding(.bottom, 10)
 
-                    // Sort row
+                    // Sort
                     HStack {
                         Button {} label: {
                             HStack(spacing: 4) {
@@ -651,80 +799,30 @@ struct MusicHomeView: View {
                     .padding(.horizontal, 16)
                     .padding(.bottom, 8)
 
-                    // Playlist items
-                    libraryRow(
-                        title: "Liked Songs",
-                        subtitle: "Playlist · 248 songs",
-                        icon: "heart.fill",
-                        color: LinearGradient(colors: [Color(red: 0.30, green: 0.25, blue: 0.75), Color(red: 0.45, green: 0.35, blue: 0.85)], startPoint: .topLeading, endPoint: .bottomTrailing),
-                        pinned: true
-                    )
-                    libraryRow(
-                        title: "Daily Mix 1",
-                        subtitle: "Playlist · The Night Owls, Coastline",
-                        icon: "waveform",
-                        color: LinearGradient(colors: [Color(red: 0.55, green: 0.22, blue: 0.62), Color(red: 0.65, green: 0.32, blue: 0.72)], startPoint: .topLeading, endPoint: .bottomTrailing),
-                        pinned: false
-                    )
-                    libraryRow(
-                        title: "Chill Vibes",
-                        subtitle: "Playlist · Waveshaper, Soft Focus",
-                        icon: "leaf.fill",
-                        color: LinearGradient(colors: [Color(red: 0.22, green: 0.58, blue: 0.52), Color(red: 0.32, green: 0.68, blue: 0.62)], startPoint: .topLeading, endPoint: .bottomTrailing),
-                        pinned: false
-                    )
-                    libraryRow(
-                        title: "Road Trip",
-                        subtitle: "Playlist · Sunday Arcade, Paper Planes",
-                        icon: "car.fill",
-                        color: LinearGradient(colors: [Color(red: 0.85, green: 0.45, blue: 0.15), Color(red: 0.95, green: 0.55, blue: 0.25)], startPoint: .topLeading, endPoint: .bottomTrailing),
-                        pinned: false
-                    )
-                    libraryRow(
-                        title: "Focus Flow",
-                        subtitle: "Playlist · Soft Focus, Daydream",
-                        icon: "brain.head.profile.fill",
-                        color: LinearGradient(colors: [Color(red: 0.18, green: 0.42, blue: 0.72), Color(red: 0.28, green: 0.52, blue: 0.82)], startPoint: .topLeading, endPoint: .bottomTrailing),
-                        pinned: false
-                    )
-                    libraryRow(
-                        title: "Workout Energy",
-                        subtitle: "Playlist · Electric Dreams, City Pulse",
-                        icon: "figure.run",
-                        color: LinearGradient(colors: [Color(red: 0.85, green: 0.35, blue: 0.15), Color(red: 0.95, green: 0.45, blue: 0.25)], startPoint: .topLeading, endPoint: .bottomTrailing),
-                        pinned: false
-                    )
-                    libraryRow(
-                        title: "Late Night",
-                        subtitle: "Playlist · The Night Owls, Metro Sound",
-                        icon: "moon.stars.fill",
-                        color: LinearGradient(colors: [Color(red: 0.12, green: 0.12, blue: 0.35), Color(red: 0.22, green: 0.22, blue: 0.45)], startPoint: .topLeading, endPoint: .bottomTrailing),
-                        pinned: false
-                    )
+                    // Playlist rows
+                    libRow("Liked Songs", "Playlist · 248 songs", [Color(red: 0.30, green: 0.25, blue: 0.75), Color(red: 0.45, green: 0.35, blue: 0.85)], "heart.fill", pinned: true)
+                    libRow("Daily Mix 1", "Playlist · The Weeknd, Dua Lipa", [Color(red: 0.55, green: 0.22, blue: 0.62), Color(red: 0.65, green: 0.32, blue: 0.72)], "waveform")
+                    libRow("Chill Vibes", "Playlist · Glass Animals, Soft Focus", [Color(red: 0.22, green: 0.58, blue: 0.52), Color(red: 0.32, green: 0.68, blue: 0.62)], "leaf.fill")
+                    libRow("Road Trip", "Playlist · Justin Bieber, Doja Cat", [Color(red: 0.85, green: 0.45, blue: 0.15), Color(red: 0.95, green: 0.55, blue: 0.25)], "car.fill")
+                    libRow("Focus Flow", "Playlist · Lo-fi, Ambient", [Color(red: 0.18, green: 0.42, blue: 0.72), Color(red: 0.28, green: 0.52, blue: 0.82)], "brain.head.profile.fill")
+                    libRow("Workout Energy", "Playlist · Lil Nas X, City Pulse", [Color(red: 0.85, green: 0.35, blue: 0.15), Color(red: 0.95, green: 0.45, blue: 0.25)], "figure.run")
+                    libRow("Late Night", "Playlist · The Weeknd, Metro Sound", [Color(red: 0.12, green: 0.12, blue: 0.35), Color(red: 0.22, green: 0.22, blue: 0.45)], "moon.stars.fill")
 
                     Spacer(minLength: 120)
                 }
             }
-            .background(spotifyBlack.ignoresSafeArea())
+            .background(spDarkBg.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
         }
     }
 
-    private func libraryRow(title: String, subtitle: String, icon: String, color: LinearGradient, pinned: Bool) -> some View {
+    private func libRow(_ title: String, _ subtitle: String, _ colors: [Color], _ icon: String, pinned: Bool = false) -> some View {
         Button {
             currentTrack = allTracks.randomElement()!
             isPlaying = true
         } label: {
             HStack(spacing: 12) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(color)
-                    Image(systemName: icon)
-                        .font(.system(size: 22, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.9))
-                }
-                .frame(width: 56, height: 56)
-
+                AlbumArt(colors: colors, icon: icon, size: 56, cornerRadius: 4)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title)
                         .font(.system(size: 16, weight: .medium))
@@ -734,15 +832,14 @@ struct MusicHomeView: View {
                         if pinned {
                             Image(systemName: "pin.fill")
                                 .font(.system(size: 10))
-                                .foregroundStyle(spotifyGreen)
+                                .foregroundStyle(spGreen)
                         }
                         Text(subtitle)
                             .font(.system(size: 13))
-                            .foregroundStyle(spotifyLightGray)
+                            .foregroundStyle(spGray)
                             .lineLimit(1)
                     }
                 }
-
                 Spacer()
             }
             .padding(.horizontal, 16)
@@ -751,25 +848,13 @@ struct MusicHomeView: View {
         .buttonStyle(.plain)
     }
 
-    private var profileCircle: some View {
-        ZStack {
-            Circle()
-                .fill(Color(red: 0.45, green: 0.35, blue: 0.15))
-                .frame(width: 32, height: 32)
-            Text(String(profileName.prefix(1).uppercased()))
-                .font(.system(size: 14, weight: .bold))
-                .foregroundStyle(.white)
-        }
-    }
-
-    // MARK: - Track Controls
+    // Track controls
     private func nextTrack() {
         if let idx = allTracks.firstIndex(where: { $0.title == currentTrack.title }) {
             currentTrack = allTracks[(idx + 1) % allTracks.count]
         }
         progress = 0
     }
-
     private func prevTrack() {
         if let idx = allTracks.firstIndex(where: { $0.title == currentTrack.title }) {
             currentTrack = allTracks[(idx - 1 + allTracks.count) % allTracks.count]
@@ -778,24 +863,23 @@ struct MusicHomeView: View {
     }
 }
 
-// MARK: - Now Playing Full Screen
+// MARK: - Now Playing
 struct NowPlayingView: View {
     let track: TrackInfo
     @Binding var isPlaying: Bool
     @Binding var progress: Double
-    @Binding var shuffleOn: Bool
-    @Binding var repeatOn: Bool
     let onDismiss: () -> Void
     let onNext: () -> Void
     let onPrev: () -> Void
 
     @State private var volume: Double = 0.65
+    @State private var shuffleOn = false
+    @State private var repeatOn = false
 
     var body: some View {
         ZStack {
-            // Background gradient from album art color
             LinearGradient(
-                colors: [track.color, track.color.opacity(0.3), Color.black],
+                colors: [track.colors.first ?? .gray, track.colors.first?.opacity(0.3) ?? .gray, .black],
                 startPoint: .top,
                 endPoint: .bottom
             )
@@ -806,7 +890,7 @@ struct NowPlayingView: View {
                 HStack {
                     Button { onDismiss() } label: {
                         Image(systemName: "chevron.down")
-                            .font(.system(size: 20, weight: .semibold))
+                            .font(.system(size: 18, weight: .semibold))
                             .foregroundStyle(.white)
                     }
                     Spacer()
@@ -814,7 +898,7 @@ struct NowPlayingView: View {
                         Text("PLAYING FROM PLAYLIST")
                             .font(.system(size: 10, weight: .bold))
                             .tracking(1)
-                            .foregroundStyle(.white.opacity(0.7))
+                            .foregroundStyle(.white.opacity(0.6))
                         Text("Daily Mix 1")
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(.white)
@@ -822,23 +906,22 @@ struct NowPlayingView: View {
                     Spacer()
                     Button {} label: {
                         Image(systemName: "ellipsis")
-                            .font(.system(size: 20))
+                            .font(.system(size: 18))
                             .foregroundStyle(.white)
                     }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 24)
                 .padding(.top, 16)
 
                 Spacer()
 
                 // Album art
-                AlbumArt(icon: track.icon, color: track.color, size: 320)
+                AlbumArt(colors: track.colors, icon: track.icon, size: 320, cornerRadius: 8)
                     .shadow(color: .black.opacity(0.5), radius: 30, y: 20)
-                    .padding(.horizontal, 32)
 
                 Spacer()
 
-                // Track info
+                // Track info + heart
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(track.title)
@@ -858,32 +941,23 @@ struct NowPlayingView: View {
                 .padding(.horizontal, 28)
                 .padding(.bottom, 20)
 
-                // Progress bar
+                // Progress
                 VStack(spacing: 6) {
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
-                            Capsule()
-                                .fill(.white.opacity(0.3))
-                                .frame(height: 4)
-                            Capsule()
-                                .fill(.white)
-                                .frame(width: geo.size.width * progress, height: 4)
-                            Circle()
-                                .fill(.white)
-                                .frame(width: 12, height: 12)
+                            Capsule().fill(.white.opacity(0.3)).frame(height: 4)
+                            Capsule().fill(.white).frame(width: geo.size.width * progress, height: 4)
+                            Circle().fill(.white).frame(width: 12, height: 12)
                                 .offset(x: geo.size.width * progress - 6)
                         }
-                        .gesture(
-                            DragGesture(minimumDistance: 0)
-                                .onChanged { value in
-                                    progress = max(0, min(1, value.location.x / geo.size.width))
-                                }
-                        )
+                        .gesture(DragGesture(minimumDistance: 0).onChanged { v in
+                            progress = max(0, min(1, v.location.x / geo.size.width))
+                        })
                     }
                     .frame(height: 12)
 
                     HStack {
-                        Text(timeString(progress * 228))
+                        Text(timeStr(progress * 200))
                             .font(.system(size: 11))
                             .foregroundStyle(.white.opacity(0.6))
                         Spacer()
@@ -900,60 +974,47 @@ struct NowPlayingView: View {
                     Button { shuffleOn.toggle() } label: {
                         Image(systemName: "shuffle")
                             .font(.system(size: 20))
-                            .foregroundStyle(shuffleOn ? spotifyGreen : .white.opacity(0.7))
+                            .foregroundStyle(shuffleOn ? spGreen : .white.opacity(0.7))
                     }
-
                     Button { onPrev() } label: {
                         Image(systemName: "backward.end.fill")
                             .font(.system(size: 28))
                             .foregroundStyle(.white)
                     }
-
                     Button { isPlaying.toggle() } label: {
                         ZStack {
-                            Circle()
-                                .fill(.white)
-                                .frame(width: 64, height: 64)
+                            Circle().fill(.white).frame(width: 64, height: 64)
                             Image(systemName: isPlaying ? "pause.fill" : "play.fill")
                                 .font(.system(size: 28))
                                 .foregroundStyle(.black)
                         }
                     }
-
                     Button { onNext() } label: {
                         Image(systemName: "forward.end.fill")
                             .font(.system(size: 28))
                             .foregroundStyle(.white)
                     }
-
                     Button { repeatOn.toggle() } label: {
                         Image(systemName: "repeat")
                             .font(.system(size: 20))
-                            .foregroundStyle(repeatOn ? spotifyGreen : .white.opacity(0.7))
+                            .foregroundStyle(repeatOn ? spGreen : .white.opacity(0.7))
                     }
                 }
                 .padding(.bottom, 20)
 
-                // Volume slider
+                // Volume
                 HStack(spacing: 10) {
                     Image(systemName: "speaker.fill")
                         .font(.system(size: 12))
                         .foregroundStyle(.white.opacity(0.6))
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
-                            Capsule()
-                                .fill(.white.opacity(0.3))
-                                .frame(height: 4)
-                            Capsule()
-                                .fill(.white)
-                                .frame(width: geo.size.width * volume, height: 4)
+                            Capsule().fill(.white.opacity(0.3)).frame(height: 4)
+                            Capsule().fill(.white).frame(width: geo.size.width * volume, height: 4)
                         }
-                        .gesture(
-                            DragGesture(minimumDistance: 0)
-                                .onChanged { value in
-                                    volume = max(0, min(1, value.location.x / geo.size.width))
-                                }
-                        )
+                        .gesture(DragGesture(minimumDistance: 0).onChanged { v in
+                            volume = max(0, min(1, v.location.x / geo.size.width))
+                        })
                     }
                     .frame(height: 12)
                     Image(systemName: "speaker.wave.3.fill")
@@ -983,9 +1044,8 @@ struct NowPlayingView: View {
         }
     }
 
-    private func timeString(_ seconds: Double) -> String {
-        let mins = Int(seconds) / 60
-        let secs = Int(seconds) % 60
-        return String(format: "%d:%02d", mins, secs)
+    private func timeStr(_ s: Double) -> String {
+        let m = Int(s) / 60; let ss = Int(s) % 60
+        return String(format: "%d:%02d", m, ss)
     }
 }
