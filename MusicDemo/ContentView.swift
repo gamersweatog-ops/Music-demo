@@ -13,6 +13,7 @@ struct ScreenTimeMusicDemoApp: App {
 // MARK: - Screen 1: Time Limit
 struct TimeLimitView: View {
     @State private var showPasscode = false
+    @State private var showOptions = false
 
     var body: some View {
         if showPasscode {
@@ -57,11 +58,11 @@ struct TimeLimitView: View {
                     }
                     .padding(.bottom, 14)
 
-                    // Ignore Limit — goes to passcode
+                    // Ask For More Time — shows action sheet
                     Button {
-                        showPasscode = true
+                        showOptions = true
                     } label: {
-                        Text("Ignore Limit")
+                        Text("Ask For More Time")
                             .font(.system(size: 17))
                             .foregroundStyle(Color(red: 0.25, green: 0.52, blue: 0.96))
                     }
@@ -69,6 +70,17 @@ struct TimeLimitView: View {
                 }
             }
             .preferredColorScheme(.light)
+            .confirmationDialog("", isPresented: $showOptions, titleVisibility: .hidden) {
+                Button("One More Minute") {
+                    // just dismiss — does nothing real
+                }
+                Button("Send Request") {
+                    // does nothing
+                }
+                Button("Enter Screen Time Passcode") {
+                    showPasscode = true
+                }
+            }
         }
     }
 }
