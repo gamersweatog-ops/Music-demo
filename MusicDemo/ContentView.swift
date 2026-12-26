@@ -71,9 +71,6 @@ struct TimeLimitView: View {
             }
             .preferredColorScheme(.light)
             .confirmationDialog("", isPresented: $showOptions, titleVisibility: .hidden) {
-                Button("One More Minute") {
-                    // just dismiss — does nothing real
-                }
                 Button("Send Request") {
                     // does nothing
                 }
