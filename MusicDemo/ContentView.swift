@@ -45,26 +45,28 @@ struct TimeLimitView: View {
                     Spacer()
                     Spacer()
 
-                    // OK button — blue rounded pill
+                    // OK button — exact iOS style blue rounded rect
                     Button {
                         // Does nothing
                     } label: {
                         Text("OK")
                             .font(.system(size: 17, weight: .semibold))
                             .foregroundStyle(.white)
-                            .frame(width: 200, height: 50)
-                            .background(Color(red: 0.25, green: 0.52, blue: 0.96))
-                            .clipShape(Capsule())
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 50)
+                            .background(Color(red: 0.0, green: 0.48, blue: 1.0))
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
                     }
-                    .padding(.bottom, 14)
+                    .padding(.horizontal, 52)
+                    .padding(.bottom, 10)
 
                     // Ask For More Time — shows action sheet
                     Button {
                         showOptions = true
                     } label: {
                         Text("Ask For More Time")
-                            .font(.system(size: 17))
-                            .foregroundStyle(Color(red: 0.25, green: 0.52, blue: 0.96))
+                            .font(.system(size: 17, weight: .regular))
+                            .foregroundStyle(Color(red: 0.0, green: 0.48, blue: 1.0))
                     }
                     .padding(.bottom, 50)
                 }
@@ -91,7 +93,7 @@ struct PasscodeView: View {
 
     var body: some View {
         if unlocked {
-            SpotifyHomeView()
+            SpotifyHomeView(passcode: enteredCode)
                 .transition(.opacity)
         } else {
             ZStack {
@@ -197,17 +199,19 @@ struct PasscodeView: View {
                 }
             }
         } label: {
-            VStack(spacing: 2) {
+            VStack(spacing: 1) {
                 Text(num)
-                    .font(.system(size: 32, weight: .light))
+                    .font(.system(size: 34, weight: .regular))
                     .foregroundStyle(.primary)
-                Text(subtitleForNum(num))
-                    .font(.system(size: 9, weight: .medium))
-                    .tracking(2)
-                    .foregroundStyle(Color(UIColor.secondaryLabel))
+                if !subtitleForNum(num).isEmpty {
+                    Text(subtitleForNum(num))
+                        .font(.system(size: 10, weight: .medium))
+                        .tracking(1.5)
+                        .foregroundStyle(Color(UIColor.secondaryLabel))
+                }
             }
-            .frame(width: 80, height: 80)
-            .background(Color(UIColor.systemGray5))
+            .frame(width: 78, height: 78)
+            .background(Color(UIColor.tertiarySystemFill))
             .clipShape(Circle())
         }
     }
@@ -339,11 +343,13 @@ struct AlbumArt: View {
 
 // MARK: - Screen 3: Spotify Home
 struct SpotifyHomeView: View {
+    let passcode: String
     @State private var selectedTab = 0
     @State private var isPlaying = true
     @State private var currentTrack = allTracks[0]
     @State private var progress: Double = 0.4
     @State private var showNowPlaying = false
+    @State private var showProfile = false
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -401,6 +407,9 @@ struct SpotifyHomeView: View {
                 onNext: { nextTrack() },
                 onPrev: { prevTrack() }
             )
+        }
+        .sheet(isPresented: $showProfile) {
+            ProfileSheetView(passcode: passcode)
         }
     }
 
@@ -465,27 +474,36 @@ struct SpotifyHomeView: View {
                     // Profile + filter chips
                     HStack(spacing: 10) {
                         // Profile circle
-                        ZStack {
-                            Circle()
-                                .fill(Color(red: 0.25, green: 0.55, blue: 0.85))
-                                .frame(width: 34, height: 34)
-                            Text("C")
-                                .font(.system(size: 16, weight: .bold))
-                                .foregroundStyle(.white)
+                        Button { showProfile = true } label: {
+                            ZStack {
+                                Circle()
+                                    .fill(Color(red: 0.25, green: 0.55, blue: 0.85))
+                                    .frame(width: 34, height: 34)
+                                Text(String(passcode.prefix(1)))
+                                    .font(.system(size: 16, weight: .bold))
+                                    .foregroundStyle(.white)
+                            }
                         }
 
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 8) {
+                                filterChip("All", selected: true)
                                 filterChip("Music", selected: false)
                                 filterChip("Podcasts", selected: false)
-                                filterChip("Audiobooks", selected: false)
-                                filterChip("Wrapped", selected: true, highlight: true)
+                                filterChip("Wrapped", selected: false, highlight: true)
                             }
                         }
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 10)
-                    .padding(.bottom, 14)
+                    .padding(.bottom, 6)
+
+                    // Username greeting — shows passcode as name
+                    Text("Good evening, \(passcode)")
+                        .font(.system(size: 24, weight: .bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 14)
 
                     // Quick access grid (2 columns, compact rows)
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
@@ -721,13 +739,15 @@ struct SpotifyHomeView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     // Top bar
                     HStack {
-                        ZStack {
-                            Circle()
-                                .fill(Color(red: 0.25, green: 0.55, blue: 0.85))
-                                .frame(width: 32, height: 32)
-                            Text("C")
-                                .font(.system(size: 14, weight: .bold))
-                                .foregroundStyle(.white)
+                        Button { showProfile = true } label: {
+                            ZStack {
+                                Circle()
+                                    .fill(Color(red: 0.25, green: 0.55, blue: 0.85))
+                                    .frame(width: 32, height: 32)
+                                Text(String(passcode.prefix(1)))
+                                    .font(.system(size: 14, weight: .bold))
+                                    .foregroundStyle(.white)
+                            }
                         }
                         Text("Your Library")
                             .font(.system(size: 24, weight: .bold))
@@ -1030,5 +1050,77 @@ struct NowPlayingView: View {
     private func timeStr(_ s: Double) -> String {
         let m = Int(s) / 60; let ss = Int(s) % 60
         return String(format: "%d:%02d", m, ss)
+    }
+}
+
+// MARK: - Profile Sheet
+struct ProfileSheetView: View {
+    let passcode: String
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                Color(red: 0.075, green: 0.075, blue: 0.075).ignoresSafeArea()
+
+                VStack(spacing: 20) {
+                    // Large profile circle
+                    ZStack {
+                        Circle()
+                            .fill(Color(red: 0.25, green: 0.55, blue: 0.85))
+                            .frame(width: 100, height: 100)
+                        Text(String(passcode.prefix(1)))
+                            .font(.system(size: 44, weight: .bold))
+                            .foregroundStyle(.white)
+                    }
+                    .padding(.top, 30)
+
+                    // Name = passcode displayed as username
+                    Text(passcode)
+                        .font(.system(size: 26, weight: .bold))
+                        .foregroundStyle(.white)
+
+                    // Spotify handle
+                    Text("@\(passcode.lowercased())")
+                        .font(.system(size: 14))
+                        .foregroundStyle(Color(red: 0.698, green: 0.698, blue: 0.698))
+                        .padding(.top, -12)
+
+                    // Spotify-style profile details
+                    Text("1 Public Playlist · 3 Followers · 12 Following")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Color(red: 0.698, green: 0.698, blue: 0.698))
+
+                    // Edit profile button
+                    Button {} label: {
+                        Text("Edit profile")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 8)
+                            .overlay(
+                                Capsule()
+                                    .stroke(Color.white.opacity(0.4), lineWidth: 1)
+                            )
+                    }
+
+                    Spacer()
+                }
+            }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundStyle(.white)
+                            .frame(width: 28, height: 28)
+                            .background(Color.white.opacity(0.15))
+                            .clipShape(Circle())
+                    }
+                }
+            }
+            .toolbarBackground(.hidden, for: .navigationBar)
+        }
+        .preferredColorScheme(.dark)
     }
 }
