@@ -19,82 +19,56 @@ struct TimeLimitView: View {
             PasscodeView()
         } else {
             ZStack {
-                // Light blue gradient background like iOS Screen Time
-                LinearGradient(
-                    colors: [
-                        Color(red: 0.35, green: 0.75, blue: 0.95),
-                        Color(red: 0.55, green: 0.85, blue: 1.0),
-                        Color(red: 0.70, green: 0.90, blue: 1.0)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-                .ignoresSafeArea()
+                Color(UIColor.systemGroupedBackground)
+                    .ignoresSafeArea()
 
-                // White card
                 VStack(spacing: 0) {
                     Spacer()
 
-                    VStack(spacing: 20) {
-                        // Hourglass icon
-                        Image(systemName: "hourglass")
-                            .font(.system(size: 56, weight: .thin))
-                            .foregroundStyle(Color(red: 0.20, green: 0.60, blue: 0.90))
-                            .padding(.top, 50)
+                    // Hourglass icon
+                    Image(systemName: "hourglass")
+                        .font(.system(size: 64, weight: .thin))
+                        .foregroundStyle(Color(UIColor.darkGray))
+                        .padding(.bottom, 16)
 
-                        Text("Time Limit")
-                            .font(.system(size: 28, weight: .bold))
-                            .foregroundStyle(.black)
+                    Text("Time Limit")
+                        .font(.system(size: 28, weight: .bold))
+                        .foregroundStyle(.black)
+                        .padding(.bottom, 8)
 
-                        Text("You've reached your limit\non Spotify.")
-                            .font(.system(size: 17))
-                            .foregroundStyle(.black.opacity(0.7))
-                            .multilineTextAlignment(.center)
-                            .padding(.bottom, 20)
-
-                        // OK button
-                        Button {
-                            // Does nothing - mimics real behavior
-                        } label: {
-                            Text("OK")
-                                .font(.system(size: 17, weight: .semibold))
-                                .foregroundStyle(.white)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 50)
-                                .background(
-                                    Color(red: 0.20, green: 0.60, blue: 0.90)
-                                )
-                                .clipShape(RoundedRectangle(cornerRadius: 12))
-                        }
-                        .padding(.horizontal, 20)
-
-                        // Ask For More Time button
-                        Button {
-                            showPasscode = true
-                        } label: {
-                            Text("Ask For More Time")
-                                .font(.system(size: 17, weight: .medium))
-                                .foregroundStyle(.black.opacity(0.8))
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 50)
-                                .background(Color.white)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .stroke(Color.black.opacity(0.15), lineWidth: 1)
-                                )
-                                .clipShape(RoundedRectangle(cornerRadius: 12))
-                        }
-                        .padding(.horizontal, 20)
-                        .padding(.bottom, 40)
-                    }
-                    .background(Color.white)
-                    .clipShape(RoundedRectangle(cornerRadius: 24))
-                    .padding(.horizontal, 24)
-                    .shadow(color: .black.opacity(0.1), radius: 20, y: 10)
+                    Text("You've reached your limit\non Spotify.")
+                        .font(.system(size: 17))
+                        .foregroundStyle(Color(UIColor.secondaryLabel))
+                        .multilineTextAlignment(.center)
 
                     Spacer()
+                    Spacer()
+
+                    // OK button — blue rounded pill
+                    Button {
+                        // Does nothing
+                    } label: {
+                        Text("OK")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: 200, height: 50)
+                            .background(Color(red: 0.25, green: 0.52, blue: 0.96))
+                            .clipShape(Capsule())
+                    }
+                    .padding(.bottom, 14)
+
+                    // Ignore Limit — goes to passcode
+                    Button {
+                        showPasscode = true
+                    } label: {
+                        Text("Ignore Limit")
+                            .font(.system(size: 17))
+                            .foregroundStyle(Color(red: 0.25, green: 0.52, blue: 0.96))
+                    }
+                    .padding(.bottom, 50)
                 }
             }
+            .preferredColorScheme(.light)
         }
     }
 }
