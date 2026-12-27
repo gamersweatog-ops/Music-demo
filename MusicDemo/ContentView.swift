@@ -25,27 +25,44 @@ struct TimeLimitView: View {
 
                 VStack(spacing: 0) {
                     Spacer()
+                    Spacer()
 
-                    // Hourglass icon
-                    Image(systemName: "hourglass")
-                        .font(.system(size: 64, weight: .thin))
-                        .foregroundStyle(Color(UIColor.darkGray))
-                        .padding(.bottom, 16)
+                    // Hourglass in rounded square — like real iOS Screen Time
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 22)
+                            .fill(
+                                LinearGradient(
+                                    colors: [
+                                        Color(red: 0.55, green: 0.55, blue: 0.58),
+                                        Color(red: 0.42, green: 0.42, blue: 0.45)
+                                    ],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                            )
+                            .frame(width: 72, height: 72)
+                        Image(systemName: "hourglass")
+                            .font(.system(size: 36, weight: .medium))
+                            .foregroundStyle(.white)
+                    }
+                    .padding(.bottom, 14)
 
                     Text("Time Limit")
                         .font(.system(size: 28, weight: .bold))
-                        .foregroundStyle(.black)
-                        .padding(.bottom, 8)
+                        .foregroundStyle(Color(UIColor.label))
+                        .padding(.bottom, 6)
 
-                    Text("You've reached your limit\non Spotify.")
-                        .font(.system(size: 17))
+                    Text("You've reached your limit on\nSpotify.")
+                        .font(.system(size: 15))
                         .foregroundStyle(Color(UIColor.secondaryLabel))
                         .multilineTextAlignment(.center)
+                        .lineSpacing(2)
 
                     Spacer()
                     Spacer()
+                    Spacer()
 
-                    // OK button — exact iOS style blue rounded rect
+                    // OK button — iOS style
                     Button {
                         // Does nothing
                     } label: {
@@ -55,20 +72,20 @@ struct TimeLimitView: View {
                             .frame(maxWidth: .infinity)
                             .frame(height: 50)
                             .background(Color(red: 0.0, green: 0.48, blue: 1.0))
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
-                    .padding(.horizontal, 52)
-                    .padding(.bottom, 10)
+                    .padding(.horizontal, 48)
+                    .padding(.bottom, 12)
 
-                    // Ask For More Time — shows action sheet
+                    // Ask For More Time
                     Button {
                         showOptions = true
                     } label: {
                         Text("Ask For More Time")
-                            .font(.system(size: 17, weight: .regular))
+                            .font(.system(size: 15))
                             .foregroundStyle(Color(red: 0.0, green: 0.48, blue: 1.0))
                     }
-                    .padding(.bottom, 50)
+                    .padding(.bottom, 54)
                 }
             }
             .preferredColorScheme(.light)
@@ -496,14 +513,7 @@ struct SpotifyHomeView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 10)
-                    .padding(.bottom, 6)
-
-                    // Username greeting — shows passcode as name
-                    Text("Good evening, \(passcode)")
-                        .font(.system(size: 24, weight: .bold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 14)
+                    .padding(.bottom, 14)
 
                     // Quick access grid (2 columns, compact rows)
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
